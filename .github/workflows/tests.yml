@@ -59,7 +59,6 @@ jobs:
         if: matrix.cask == 'ensemblr'
         run: brew test-bot --only-tap-syntax
 
-      # Releases are stable now, so the audit runs whole.
       - name: Audit the cask against the live release
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
