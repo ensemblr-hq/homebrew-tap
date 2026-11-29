@@ -1,7 +1,7 @@
 name: brew test-bot
 
 # Cask-only tap: there is nothing to build and no bottle to upload, so this
-# checks the three things that can actually break — the Ruby is well formed, the
+# checks, for each cask, the three things that can actually break — the Ruby is well formed, the
 # cask passes audit against the live release, and the URL still serves a file
 # whose checksum matches the `sha256` stanza. `brew fetch` is what catches a bad
 # automated bump, which is the failure mode this tap is exposed to.
@@ -30,8 +30,14 @@ jobs:
       checks: read
       contents: read
       pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        cask:
+          - ensemblr
+          - concierge
     env:
-      CASK: ensemblr-hq/tap/ensemblr
+      CASK: ensemblr-hq/tap/${{ matrix.cask }}
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
@@ -50,15 +56,11 @@ jobs:
 
       - run: brew test-bot --only-tap-syntax
 
-      # `github_prerelease_version` is excluded, and only that one: it enforces
-      # homebrew-cask's own policy of not shipping prereleases, which every
-      # Ensemblr release is until 1.0. Submitting upstream is out of scope for
-      # exactly that reason — dropping the whole audit instead would lose the 40
-      # checks that do apply.
+      # Releases are stable now, so the audit runs whole.
       - name: Audit the cask against the live release
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: brew audit --cask --online --strict --except=github_prerelease_version "$CASK"
+        run: brew audit --cask --online --strict "$CASK"
 
       # Proves the `sha256` stanza still describes what `url` serves. An
       # automated bump that wrote one and not the other fails here rather than on
@@ -66,9 +68,9 @@ jobs:
       - name: Verify the download matches the declared checksum
         run: brew fetch --cask "$CASK"
 
-      # Every release is a prerelease, so the custom `:github_releases` block is
-      # load-bearing. A silent `nil` here means `brew livecheck` has stopped
-      # seeing new versions.
+      # The custom `:github_releases` block keeps pre-releases and the
+      # `nightly` tag out. A silent `nil` here means `brew livecheck` has
+      # stopped seeing new versions.
       - name: Check livecheck still resolves a version
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}

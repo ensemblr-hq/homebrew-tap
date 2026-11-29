@@ -1,25 +1,23 @@
+# frozen_string_literal: true
+
 cask "ensemblr" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.2.6"
-  sha256 arm:   "0ba5fe5ad3c3d7b5b25a6fe99dba6a54fc2c4f4c261e4db85234826a430633ef",
-         intel: "c2610af320161a16803b91c593ab8ebab8ed0dda12eeebc1a8fc0c8a5075b364"
+  version "0.3.0"
+  sha256 arm:   "0000000000000000000000000000000000000000000000000000000000000000",
+         intel: "1111111111111111111111111111111111111111111111111111111111111111"
 
   url "https://github.com/ensemblr-hq/ensemblr/releases/download/v#{version}/Ensemblr-#{version}-#{arch}.dmg"
   name "Ensemblr"
   desc "Orchestrator for multi-agent coding workflows in isolated git worktrees"
   homepage "https://www.ensemblr.dev/"
 
-  # Every Ensemblr release is published as a prerelease, so `:github_latest`
-  # finds nothing at all. Accept prereleases and let the leading `v` drop the
-  # rolling `nightly` tag, which ships the canary channel under its own bundle
-  # id and must never bump this cask.
   livecheck do
     url :url
-    regex(/^v(\d+(?:\.\d+)+(?:-[\da-z.]+)?)$/i)
+    regex(/^v(\d+(?:\.\d+)+)$/i)
     strategy :github_releases do |json, regex|
       json.map do |release|
-        next if release["draft"]
+        next if release["draft"] || release["prerelease"]
 
         match = release["tag_name"]&.match(regex)
         next if match.blank?
@@ -29,29 +27,27 @@ cask "ensemblr" do
     end
   end
 
-  # Everything Ensemblr does with GitHub shells out to `gh` — cloning a
-  # repository, the backlog board, the remote branch list, `gh pr create` and
-  # `gh pr merge` — and it resolves the binary from the login-shell PATH it
-  # captures, so a Homebrew-installed `gh` is the one it finds. Homebrew can put
-  # it on disk but cannot sign it in; `gh auth login` stays the user's step.
+  auto_updates true
+  # Ensemblr shells out to `gh` to clone, list branches and open or merge pull
+  # requests. Homebrew can install it but cannot sign it in: `gh auth login`
+  # stays the user's step. The workspace root (`~/Ensemblr`) holds the user's
+  # repositories and is deliberately absent from `zap`.
   depends_on formula: "gh"
-  # Electron 44 dropped Monterey, so Ventura is the floor the app can actually
-  # launch on.
-  depends_on macos: :ventura
+  depends_on macos: ">= :sonoma"
 
   app "Ensemblr.app"
 
-  # The workspace root (`~/Ensemblr` by default) is deliberately absent: it holds
-  # the user's cloned repositories, worktrees and archived workspace contexts,
-  # not application state. The Keychain item `dev.ensemblr.app.secret-store` is
-  # out of `zap`'s reach and is documented as a manual step instead.
+  uninstall launchctl:  "dev.ensemblr.app.daemon",
+            quit:       "dev.ensemblr.app",
+            login_item: "Ensemblr"
+
   zap trash: [
     "~/.config/ensemblr",
-    "~/Library/Application Support/dev.ensemblr.app",
+    "~/.local/share/ensemblr",
     "~/Library/Application Support/Ensemblr",
     "~/Library/Caches/dev.ensemblr.app",
-    "~/Library/Caches/dev.ensemblr.app.ShipIt",
     "~/Library/HTTPStorages/dev.ensemblr.app",
+    "~/Library/Logs/Ensemblr",
     "~/Library/Preferences/dev.ensemblr.app.plist",
     "~/Library/Saved Application State/dev.ensemblr.app.savedState",
   ]
