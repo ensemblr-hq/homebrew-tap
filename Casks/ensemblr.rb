@@ -33,21 +33,20 @@ cask "ensemblr" do
   # stays the user's step. The workspace root (`~/Ensemblr`) holds the user's
   # repositories and is deliberately absent from `zap`.
   depends_on formula: "gh"
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Ensemblr.app"
 
-  uninstall launchctl:  "dev.ensemblr.app.daemon",
-            quit:       "dev.ensemblr.app",
-            login_item: "Ensemblr"
+  uninstall launchctl: "dev.ensemblr.app.daemon",
+            quit:      "dev.ensemblr.app"
 
   zap trash: [
     "~/.config/ensemblr",
-    "~/.local/share/ensemblr",
+    "~/Library/Application Support/dev.ensemblr.app",
     "~/Library/Application Support/Ensemblr",
     "~/Library/Caches/dev.ensemblr.app",
+    "~/Library/Caches/dev.ensemblr.app.ShipIt",
     "~/Library/HTTPStorages/dev.ensemblr.app",
-    "~/Library/Logs/Ensemblr",
     "~/Library/Preferences/dev.ensemblr.app.plist",
     "~/Library/Saved Application State/dev.ensemblr.app.savedState",
   ]

@@ -54,19 +54,22 @@ jobs:
 
       - run: brew test-bot --only-cleanup-before
 
-      - run: brew test-bot --only-tap-syntax
+      # Tap-wide, so one matrix leg is enough.
+      - name: Check the tap's syntax
+        if: matrix.cask == 'ensemblr'
+        run: brew test-bot --only-tap-syntax
 
       # Releases are stable now, so the audit runs whole.
       - name: Audit the cask against the live release
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: brew audit --cask --online --strict "$CASK"
+        run: brew audit --cask --online --strict --arch=all "$CASK"
 
-      # Proves the `sha256` stanza still describes what `url` serves. An
+      # Proves both architectures' `sha256` stanzas still describe what `url` serves. An
       # automated bump that wrote one and not the other fails here rather than on
       # a user's machine.
       - name: Verify the download matches the declared checksum
-        run: brew fetch --cask "$CASK"
+        run: brew fetch --cask --arch=all "$CASK"
 
       # The custom `:github_releases` block keeps pre-releases and the
       # `nightly` tag out. A silent `nil` here means `brew livecheck` has

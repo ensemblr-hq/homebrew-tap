@@ -28,13 +28,12 @@ cask "concierge" do
   end
 
   auto_updates true
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Concierge.app"
 
-  uninstall launchctl:  "dev.ensemblr.concierge.daemon",
-            quit:       "dev.ensemblr.concierge",
-            login_item: "Concierge"
+  uninstall launchctl: "dev.ensemblr.concierge.daemon",
+            quit:      "dev.ensemblr.concierge"
 
   zap trash: [
     "~/Library/Application Support/Concierge",
