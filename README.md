@@ -39,11 +39,12 @@ clone repositories and open pull requests. Homebrew can't sign it in, so run
 
 Both apps update themselves: they check for a new release and install it in
 place. The casks are marked `auto_updates true`, so a plain `brew upgrade` skips
-a copy that is already current. It still replaces one that is older than the
-tap's version, which is how an Ensemblr 0.2 install reaches 0.3.0. The apps then
-keep themselves current without Homebrew.
+a copy whose version already matches the tap's. It still replaces an older one:
+`brew upgrade --cask ensemblr` is how an Ensemblr 0.2.6 install moves to 0.3.0.
+The apps then keep themselves current without Homebrew.
 
-`--greedy` makes Homebrew upgrade regardless:
+`--greedy` makes Homebrew check auto-updating casks too, but it still won't
+upgrade a copy whose recorded version equals the tap's:
 
 ```sh
 brew upgrade --cask --greedy ensemblr
@@ -68,7 +69,8 @@ brew uninstall --zap --cask concierge
 `--zap` never touches your workspace root (`~/Ensemblr` unless you moved it). It
 holds your cloned repositories and worktrees, which are your work, not the
 app's state. It can't reach Keychain items either, so remove any the apps
-stored in Keychain Access.
+stored in Keychain Access. A leftover entry under System Settings › General ›
+Login Items & Extensions after `--zap` can be removed there.
 
 ## Which builds live here
 
