@@ -7,7 +7,7 @@ cask "concierge" do
   sha256 arm:   "0000000000000000000000000000000000000000000000000000000000000000",
          intel: "1111111111111111111111111111111111111111111111111111111111111111"
 
-  url "https://github.com/ensemblr-hq/ensemblr/releases/download/v#{version}/Concierge-#{version}-#{arch}.dmg"
+  url "https://github.com/ensemblr-hq/ensemblr/releases/download/v#{version}/EnsemblrConcierge-#{version}-#{arch}.dmg"
   name "Concierge"
   desc "Gives Claude work outside code repositories"
   homepage "https://www.ensemblr.dev/"
