@@ -3,9 +3,9 @@
 cask "concierge" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.3.2"
-  sha256 arm:   "1641a9b50d700e88b2813ccfb369c49bd91eb9ed42be6ca4341333470ca03d26",
-         intel: "9fb8e605a0da4bd7bad764edf701ad212221ca83a3de6ba576f1e32f569ec7ab"
+  version "0.3.3"
+  sha256 arm:   "9182a31aa40bb4664f35f1d00178bbf6b580d8cc4916cf3b9c13aa79393da070",
+         intel: "5286af46a01d0b960f16d9de03b20efa63b5e88533af7e06465248ee20e74b81"
 
   url "https://github.com/ensemblr-hq/ensemblr/releases/download/v#{version}/EnsemblrConcierge-#{version}-#{arch}.dmg"
   name "Concierge"
