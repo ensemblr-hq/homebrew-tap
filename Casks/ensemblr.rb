@@ -3,9 +3,9 @@
 cask "ensemblr" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.3.6"
-  sha256 arm:   "a6f1fd4fee1a6f3706451a6609a2a13e0994a93c244bef9c547f7f7f60bfa67b",
-         intel: "087062530a2ddd863a22e25e173569e6536ede15e399256d394c51bdd075af51"
+  version "0.3.7"
+  sha256 arm:   "78cb5651052295887dd2c537331f58f96d56049d8235203436c5b36cdee4dd1c",
+         intel: "d58da1ae64f5b5591d0c271a4595b88ab41f39875827b2ef7dd57d486962ceb6"
 
   url "https://github.com/ensemblr-hq/ensemblr/releases/download/v#{version}/Ensemblr-#{version}-#{arch}.dmg"
   name "Ensemblr"
